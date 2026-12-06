@@ -1,7 +1,7 @@
 # Grupo 12 · Hospedagem no Rio de Janeiro (Inside Airbnb + IBGE)
 
 Disciplina: Data Science · Engenharia de Software · Campus Anápolis (UniEvangélica)
-Checkpoint: **CP1, fontes aprovadas e primeiro merge validado**
+Checkpoint: **CP2, banco SQLite e primeiras consultas** (CP1: fontes aprovadas e primeiro merge validado)
 
 ## Tema e pergunta-guia
 
@@ -32,28 +32,51 @@ As fontes 2 e 3 vêm de um publicador diferente da fonte principal (IBGE vs. Ins
 
 ```
 README.md
-01_extracao_integracao.ipynb   notebook do CP1 (versão parcial)
+01_extracao_integracao.ipynb   extração, limpeza e junções (merge outer/left/inner, concat, join)
+02_etl_sql.ipynb               carga no SQLite e consultas SQL (versão parcial)
+sql/
+  consultas.sql                as 7 consultas do notebook 02
 dados/
-  brutos/                      listings.csv.gz (+ zips do IBGE, baixados pelo notebook)
-  processados/                 listings_integrado.csv (gerado pelo notebook)
+  brutos/                      listings.csv.gz + zips do IBGE (o 01 baixa os zips se faltarem)
+  tratados/                    anuncios.csv, bairro_populacao.csv, bairro_alfabetizacao.csv (gerados pelo 01)
+  projeto.db                   banco SQLite (~6 MB, gerado pelo 02)
 ```
 
 ## Como rodar
 
 1. `python -m pip install pandas jupyter ipykernel`
-2. Abrir `01_extracao_integracao.ipynb` e usar **Kernel → Restart & Run All**.
-   Os zips do IBGE são baixados automaticamente para `dados/brutos/` se ainda não estiverem lá.
+2. Abrir e rodar **`01_extracao_integracao.ipynb`** com **Kernel → Restart & Run All** (gera `dados/tratados/`).
+3. Abrir e rodar **`02_etl_sql.ipynb`** com **Kernel → Restart & Run All** (cria `dados/projeto.db` e `sql/consultas.sql`).
+4. Para rodar só as consultas no terminal: `sqlite3 dados/projeto.db < sql/consultas.sql`
 
-## Resultado do primeiro merge
+## Resultado das junções (notebook 01)
 
-- Anúncios do Airbnb (após limpeza): **39.933** antes e depois do merge, sem multiplicação de linhas.
-- Com correspondência no IBGE: **39.933 (100%)**; sem correspondência: **0**.
-- Bairros do IBGE sem anúncio na captura: **6**.
-- Explicação detalhada no notebook, seção 5.
+| Seção | Operação | Linhas |
+|---|---|---|
+| 4 | `merge` outer 1:1 (IBGE básico × alfabetização) | 162 bairros |
+| 5 | `merge` left m:1 (anúncios × IBGE), `indicator=True` e `validate="m:1"` | 39.933 antes e depois, 0 sem par |
+| 6 | `merge` inner m:1 (anúncios) e 1:1 (bairros) | 39.933 e 156 |
+| 7 | `concat` axis=0 (empilhar por tipo de quarto) e axis=1 (colar IBGE) | 39.933 e 162 |
+| 8 | `join` left e outer pelo índice | 156 e 162 |
 
-## Status do CP1
+- 156 bairros do Airbnb têm correspondência no IBGE. Os 6 bairros do IBGE sem anúncio (Costa Barros, Deodoro, Gericinó, Jacarezinho, Lapa e Vila Kennedy) não aparecem nem no arquivo bruto.
+- Dois bairros tinham grafia diferente e foram harmonizados com `difflib`: `FREGUESIA (ILHA)` (IBGE: `FREGUESIA (ILHA DO GOVERNADOR)`) e `OSVALDO CRUZ` (Airbnb, com **v**) × `OSWALDO CRUZ` (IBGE, com **w**).
 
-- [x] Fontes escolhidas e documentadas
-- [x] Leitura e limpeza básica (tipos, textos, ausentes, duplicidades)
-- [x] Harmonização da chave de junção
-- [x] Merge com `indicator=True` e `validate="m:1"` (e `"1:1"` entre as tabelas do IBGE)
+## Banco SQLite (notebook 02)
+
+| Tabela | Linhas | Chave | Conteúdo |
+|---|---|---|---|
+| `bairro_populacao` | 162 | `bairro_key` (PK) | população e domicílios por bairro (IBGE básico) |
+| `bairro_alfabetizacao` | 162 | `bairro_key` (PK e FK) | alfabetizadas, não alfabetizadas e taxa por bairro (IBGE) |
+| `anuncios` | 39.933 | `id` (PK), `bairro_key` (FK) | anúncios do Inside Airbnb já limpos |
+
+Consultas (`sql/consultas.sql`): Q1 bairros com mais anúncios · Q2 preço por tipo de quarto · **Q3 JOIN de 3 tabelas** · Q4 bairros sem anúncio (chaves sem par) · Q5 nulos · Q6 duplicidades e chaves sem par · Q7 base para a correlação da pergunta-guia.
+
+Observação: os nomes das colunas do IBGE (`V0001` a `V0007`, `V00900` e `V00901`) foram interpretados por consistência dos valores e devem ser confirmados no dicionário de dados do IBGE.
+
+## Status
+
+- [x] CP1: fontes escolhidas e documentadas, limpeza, chave harmonizada, merge com `indicator=True` e `validate=`
+- [x] CP2: notebook 01 concluído (inner, left, outer, concat, join)
+- [x] CP2: notebook 02 com carga no SQLite (tipos, PK e FK definidos) e 7 consultas comentadas
+- [x] CP2: `sql/consultas.sql`, `dados/projeto.db` e `dados/tratados/`
