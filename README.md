@@ -57,7 +57,7 @@ docs/
 
 ## Como rodar
 
-1. `python -m pip install pandas numpy matplotlib jupyter ipykernel` (Python 3.10+ e matplotlib 3.6 ou mais novo)
+1. `python -m pip install pandas numpy scipy matplotlib jupyter ipykernel` (Python 3.10+ e matplotlib 3.6 ou mais novo)
 2. Abrir e rodar **`01_extracao_integracao.ipynb`** com **Kernel → Restart & Run All** (gera `dados/tratados/`).
 3. Abrir e rodar **`02_etl_sql.ipynb`** com **Kernel → Restart & Run All** (cria `dados/projeto.db`, a VIEW e `sql/consultas.sql`).
 4. Abrir e rodar **`03_eda_visualizacao.ipynb`** com **Kernel → Restart & Run All** (lê a VIEW e gera `figuras/`, inclusive o painel final).
