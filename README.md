@@ -1,7 +1,13 @@
 # Grupo 12 · Hospedagem no Rio de Janeiro (Inside Airbnb + IBGE)
 
 Disciplina: Data Science · Engenharia de Software · Campus Anápolis (UniEvangélica)
-Checkpoint: **CP3, perguntas, hipóteses e rascunho do painel** (CP1: fontes e primeiro merge · CP2: banco SQLite e primeiras consultas)
+Entrega final (3ª VA): do dado bruto à recomendação, com pitch em vídeo
+
+## Vídeo do pitch
+
+**Link do vídeo (5 a 7 minutos):** [COLE AQUI O LINK DO VÍDEO]
+
+Slides do pitch: [`docs/pitch_slides.pdf`](docs/pitch_slides.pdf) · Resumo executivo (1 página): [`docs/resumo_executivo.pdf`](docs/resumo_executivo.pdf)
 
 ## Tema e pergunta-guia
 
@@ -34,22 +40,27 @@ As fontes 2 e 3 vêm de um publicador diferente da fonte principal (IBGE vs. Ins
 README.md
 01_extracao_integracao.ipynb   extração, limpeza e junções (merge outer/left/inner, concat, join)
 02_etl_sql.ipynb               carga no SQLite, 11 consultas SQL, VIEW final e conferência com Pandas
-03_eda_visualizacao.ipynb      5 perguntas e hipóteses, análise univariada e bivariada, gráficos e Big Idea
+03_eda_visualizacao.ipynb      5 hipóteses, análise exploratória, 9 gráficos de 7 tipos, antes e depois, painel final
 sql/
   consultas.sql                as 11 consultas e a VIEW do notebook 02
 dados/
   brutos/                      listings.csv.gz + zips do IBGE (o 01 baixa os zips se faltarem)
   tratados/                    anuncios.csv, bairro_populacao.csv, bairro_alfabetizacao.csv (gerados pelo 01)
   projeto.db                   banco SQLite (~8 MB, gerado pelo 02)
-figuras/                       PNGs dos gráficos (gerados pelo 03)
+figuras/                       PNGs dos gráficos e do painel final (gerados pelo 03)
+docs/
+  dicionario_dados.md          dicionário de dados, modelo do banco e regras de limpeza
+  diagrama_pipeline.png        diagrama do fluxo do pipeline
+  resumo_executivo.pdf         resumo de uma página: Big Idea, gráficos, recomendações e limitações
+  pitch_slides.pdf             slides do pitch
 ```
 
 ## Como rodar
 
-1. `python -m pip install pandas matplotlib jupyter ipykernel` (matplotlib 3.6 ou mais novo)
+1. `python -m pip install pandas numpy matplotlib jupyter ipykernel` (Python 3.10+ e matplotlib 3.6 ou mais novo)
 2. Abrir e rodar **`01_extracao_integracao.ipynb`** com **Kernel → Restart & Run All** (gera `dados/tratados/`).
 3. Abrir e rodar **`02_etl_sql.ipynb`** com **Kernel → Restart & Run All** (cria `dados/projeto.db`, a VIEW e `sql/consultas.sql`).
-4. Abrir e rodar **`03_eda_visualizacao.ipynb`** com **Kernel → Restart & Run All** (lê a VIEW e gera `figuras/`).
+4. Abrir e rodar **`03_eda_visualizacao.ipynb`** com **Kernel → Restart & Run All** (lê a VIEW e gera `figuras/`, inclusive o painel final).
 5. Para rodar só as consultas no terminal: `sqlite3 dados/projeto.db < sql/consultas.sql`
 
 ## Resultado das junções (notebook 01)
@@ -80,7 +91,7 @@ Observação: os nomes das colunas do IBGE (`V0001` a `V0007`, `V00900` e `V0090
 
 ## Análise exploratória (notebook 03)
 
-Cinco perguntas com hipóteses e regra de decisão escritas **antes** dos resultados. Status provisório:
+Cinco perguntas com hipóteses e regra de decisão escritas **antes** dos resultados:
 
 | # | Hipótese | Status | Evidência |
 |---|---|---|---|
@@ -90,14 +101,36 @@ Cinco perguntas com hipóteses e regra de decisão escritas **antes** dos result
 | H4 | Bairro mais caro não é o de maior receita estimada | **Inconclusiva** | 3 dos 5 bairros coincidem; São Conrado cobra R$ 748 e fatura R$ 7 mil por ano estimados, Copacabana R$ 503 e R$ 37 mil |
 | H5 | Correlação alfabetização × preço enfraquece nas casas inteiras (reaproveitada do CP2) | **Refutada** | ρ subiu de +0,37 para +0,49 |
 
-Gráficos em `figuras/` (6 gráficos e 1 mosaico do rascunho do painel), cada um com título que diz a conclusão, eixos com unidade e fonte. Público-alvo e Big Idea (primeira versão) estão no final do notebook 03.
+Além das hipóteses, o notebook 03 traz boxplot por tipo de quarto, mapa de dispersão das diárias, o exercício de **antes e depois** (`figuras/09_antes.png` e `09_depois.png`) e uma **verificação com controles** (regressão do log da diária por bairro, tipo de quarto e capacidade). Resultado: bairro, tipo e capacidade juntos explicam cerca de 40% da variação do preço; dobrar a capacidade eleva a diária em ~30%; superhost cobra 7% menos e profissional 5% menos com esses fatores fixos.
 
-## Status
+Gráficos em `figuras/`: 9 gráficos de 7 tipos (histograma, barras agrupadas, barras horizontais, dispersão com bolhas, boxplot, mapa de dispersão e gráfico de pontos com intervalo), mais o par antes e depois e o painel final `11_painel_final.png`. Todos com título que diz a conclusão, eixos com unidade e fonte.
 
-- [x] CP1: fontes escolhidas e documentadas, limpeza, chave harmonizada, merge com `indicator=True` e `validate=`
-- [x] CP2: notebook 01 concluído (inner, left, outer, concat, join)
-- [x] CP2: notebook 02 com carga no SQLite (tipos, PK e FK definidos) e consultas comentadas
-- [x] CP2: `sql/consultas.sql`, `dados/projeto.db` e `dados/tratados/`
-- [x] CP3: notebook 02 concluído (11 consultas, VIEW final e conferência com Pandas)
-- [x] CP3: notebook 03 com 5 perguntas e hipóteses, análise univariada e bivariada, 6 gráficos e rascunho do painel
-- [x] CP3: gráficos exportados em `figuras/` e primeira versão de público-alvo e Big Idea
+## Big Idea e recomendações
+
+**Big Idea:** no Rio, quem escolhe bem o bairro, o tipo e o tamanho do imóvel ganha mais do que quem tenta compensar com selo de superhost ou volume de anúncios, e diária alta em bairro de pouca ocupação rende menos que diária média em bairro cheio.
+
+**Público-alvo:** anfitrião iniciante ou pequeno investidor que decide onde e como anunciar um imóvel no Airbnb no Rio.
+
+1. Decida primeiro bairro, tipo e tamanho do imóvel: são os fatores que mais pesam no preço.
+2. Para diária total maior, mire grupos (capacidade 5+); para preço por pessoa maior, casais e viajantes sozinhos.
+3. Não pague por selo de superhost nem por escala esperando cobrar mais: em imóveis parecidos eles cobram 7% e 5% menos. O selo vale pela nota (4,89 contra 4,75).
+4. Compare receita e ocupação estimadas do bairro, não só a diária (Leblon, Ipanema e Barra combinam as duas; São Conrado cobra caro e fatura pouco).
+5. Use a alfabetização do bairro como pista, não regra: provavelmente mede renda.
+
+## Limitações
+
+- Receita e ocupação são **estimativas** do Inside Airbnb (24% dos anúncios com ocupação zero), não reservas reais.
+- Captura única (22/09/2026): sem sazonalidade, e a diária anunciada não é a paga.
+- Diárias acima de R$ 1.425 foram removidas pelo IQR: o mercado de luxo fica de fora.
+- Correlação não é causa; o modelo é linear e omite qualidade do imóvel, fotos, vista e andar.
+- A análise por bairro usa 47 a 60 bairros; o intervalo de 95% do ρ das casas inteiras vai de cerca de +0,24 a +0,68.
+- Os códigos de alfabetização do IBGE (`V00900`, `V00901`) ainda precisam de confirmação no dicionário oficial (ver `docs/dicionario_dados.md`).
+
+## Status da entrega
+
+- [x] Notebooks 01, 02 e 03 concluídos e rodando do início ao fim
+- [x] `sql/consultas.sql` (11 consultas e a VIEW) e `dados/projeto.db`
+- [x] `docs/dicionario_dados.md` e `docs/diagrama_pipeline.png`
+- [x] `docs/resumo_executivo.pdf` e `docs/pitch_slides.pdf`
+- [x] README final com tema, integrantes, fontes com links e como rodar
+- [ ] Link do vídeo do pitch (preencher na seção "Vídeo do pitch")
