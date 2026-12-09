@@ -5,7 +5,7 @@ Entrega final (3ª VA): do dado bruto à recomendação, com pitch em vídeo
 
 ## Vídeo do pitch
 
-**Link do vídeo (5 a 7 minutos):** [COLE AQUI O LINK DO VÍDEO]
+**Link do vídeo:** [Assistir ao pitch no YouTube (não listado)](https://youtu.be/3qIEq3pWUDY)
 
 Slides do pitch: [`docs/pitch_slides.pdf`](docs/pitch_slides.pdf) · Resumo executivo (1 página): [`docs/resumo_executivo.pdf`](docs/resumo_executivo.pdf)
 
@@ -133,4 +133,4 @@ Gráficos em `figuras/`: 9 gráficos de 7 tipos (histograma, barras agrupadas, b
 - [x] `docs/dicionario_dados.md` e `docs/diagrama_pipeline.png`
 - [x] `docs/resumo_executivo.pdf` e `docs/pitch_slides.pdf`
 - [x] README final com tema, integrantes, fontes com links e como rodar
-- [ ] Link do vídeo do pitch (preencher na seção "Vídeo do pitch")
+- [x] Link do vídeo do pitch na seção "Vídeo do pitch"
